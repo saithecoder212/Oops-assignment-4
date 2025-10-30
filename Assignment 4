@@ -1,0 +1,72 @@
+// RemoteCalculatorRMI.java
+// A complete Remote Calculator program using Java RMI
+
+import java.rmi.*;
+import java.rmi.server.*;
+import java.rmi.registry.*;
+
+// Step 1: Remote Interface
+interface Calculator extends Remote {
+    public int add(int a, int b) throws RemoteException;
+    public int subtract(int a, int b) throws RemoteException;
+    public int multiply(int a, int b) throws RemoteException;
+    public double divide(int a, int b) throws RemoteException;
+}
+
+// Step 2: Implementation Class
+class CalculatorImpl extends UnicastRemoteObject implements Calculator {
+    protected CalculatorImpl() throws RemoteException {
+        super();
+    }
+
+    public int add(int a, int b) throws RemoteException {
+        return a + b;
+    }
+
+    public int subtract(int a, int b) throws RemoteException {
+        return a - b;
+    }
+
+    public int multiply(int a, int b) throws RemoteException {
+        return a * b;
+    }
+
+    public double divide(int a, int b) throws RemoteException {
+        if (b == 0)
+            throw new ArithmeticException("Division by zero not allowed!");
+        return (double) a / b;
+    }
+}
+
+// Step 3: Server Class
+class CalculatorServer {
+    public static void main(String args[]) {
+        try {
+            CalculatorImpl calc = new CalculatorImpl();
+            LocateRegistry.createRegistry(1099); // Create registry at port 1099
+            Naming.rebind("rmi://localhost:1099/CalculatorService", calc);
+            System.out.println("✅ Calculator Server is running...");
+        } catch (Exception e) {
+            System.out.println("Server Error: " + e);
+        }
+    }
+}
+
+// Step 4: Client Class
+class CalculatorClient {
+    public static void main(String args[]) {
+        try {
+            Calculator calc = (Calculator) Naming.lookup("rmi://localhost:1099/CalculatorService");
+
+            int a = 25, b = 5;
+            System.out.println("🧮 Remote Calculator Operations:");
+            System.out.println("Addition: " + calc.add(a, b));
+            System.out.println("Subtraction: " + calc.subtract(a, b));
+            System.out.println("Multiplication: " + calc.multiply(a, b));
+            System.out.println("Division: " + calc.divide(a, b));
+
+        } catch (Exception e) {
+            System.out.println("Client Error: " + e);
+        }
+    }
+}
